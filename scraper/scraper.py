@@ -341,9 +341,20 @@ def upsert_supabase(partidos_extraidos: list) -> None:
             print(f"  ✗ Error {r.status_code}: {r.text}")
 
 
+ANIO_INICIO_TEMPORADA = 2026  # temporada 2026/27
+
+
 def fecha_iso(fecha_str: str) -> str:
-    d, m, a = fecha_str.strip().split("/")
-    return f"{a}-{m.zfill(2)}-{d.zfill(2)}"
+    """Convierte DD/MM[/AAAA] a AAAA-MM-DD.
+
+    Las imágenes de la RFEF solo traen día y mes, así que el año que devuelva
+    Gemini NO es fiable. Se calcula por la temporada: de julio a diciembre cae
+    en el año de inicio (2026) y de enero a junio en el siguiente (2027).
+    """
+    partes = fecha_str.strip().split("/")
+    d, m = partes[0], partes[1]
+    anio = ANIO_INICIO_TEMPORADA if int(m) >= 7 else ANIO_INICIO_TEMPORADA + 1
+    return f"{anio}-{m.zfill(2)}-{d.zfill(2)}"
 
 
 def main():
